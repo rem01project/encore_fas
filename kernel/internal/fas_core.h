@@ -21,6 +21,8 @@ struct fas_stamp {
     __u64 exec_ns;
     __u64 delay_ns;
     __s32 tid;
+    __u16 ctx_vol;
+    __u16 ctx_invol;
     __u8 flags;
 };
 
@@ -34,6 +36,7 @@ FAS_INLINE void fas_stamp_get(FAS_CTX *ctx, struct fas_stamp *stamp) {
         stamp->flags = FAS_EVF_NO_SCHED;
     }
     stamp->tid = fas_be_tid();
+    fas_be_ctx_switches(&stamp->ctx_vol, &stamp->ctx_invol);
 }
 
 FAS_INLINE void fas_put(FAS_CTX *ctx, const struct fas_stamp *stamp, __u16 type,
@@ -52,6 +55,8 @@ FAS_INLINE void fas_put(FAS_CTX *ctx, const struct fas_stamp *stamp, __u16 type,
             ev->delay_ns = 0;
             ev->tid = stamp->tid;
             ev->arg = (__s32)lost_count;
+            ev->ctx_vol = 0;
+            ev->ctx_invol = 0;
             ev->reserved0 = 0;
             fas_be_commit(ctx, &guard, ev, FAS_EVENT_LOST, FAS_EVF_NO_SCHED, false);
         } else {
@@ -70,6 +75,8 @@ FAS_INLINE void fas_put(FAS_CTX *ctx, const struct fas_stamp *stamp, __u16 type,
     ev->delay_ns = stamp->delay_ns;
     ev->tid = stamp->tid;
     ev->arg = arg;
+    ev->ctx_vol = stamp->ctx_vol;
+    ev->ctx_invol = stamp->ctx_invol;
     ev->reserved0 = 0;
 
     fas_be_commit(ctx, &guard, ev, type, stamp->flags, type == FAS_EVENT_QUEUE_ENTER);

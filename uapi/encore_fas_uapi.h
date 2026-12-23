@@ -6,6 +6,10 @@
 #include <linux/types.h>
 #include <linux/ioctl.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #define FAS_ABI_VERSION 6
 
 #define FAS_MAX_PATH_LEN 256
@@ -98,5 +102,9 @@ FAS_ASSERT_SIZE(fas_register_args, 336);
 #define FAS_IOC_UNREGISTER _IO(FAS_IOC_MAGIC, 3)
 
 #define FAS_IOC_MAXNR 3
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

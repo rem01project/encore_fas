@@ -1,0 +1,3 @@
+[submodule "kernel/kallrecon"]
+	path = kernel/kallrecon
+	url = https://github.com/Dere3046/KallRecon.git

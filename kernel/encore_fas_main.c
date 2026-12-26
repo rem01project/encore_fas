@@ -29,6 +29,12 @@ static int __init fas_init(void) {
     BUILD_BUG_ON(FAS_RING_RECORDS & FAS_RING_MASK);
     BUILD_BUG_ON((1u << FAS_STASH_SHIFT) != FAS_STASH_SLOTS);
 
+    ret = fas_kallsyms_init();
+    if (ret) {
+        pr_err("encore_fas: failed to resolve uprobe symbols (%d)\n", ret);
+        return ret;
+    }
+
     ret = misc_register(&fas_miscdev);
     if (ret)
         return ret;

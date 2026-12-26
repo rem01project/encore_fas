@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: GPL-2.0-only
 
 obj-$(CONFIG_ENCORE_FAS) += encore_fas.o
-encore_fas-y := encore_fas_main.o encore_fas_device.o encore_fas_session.o encore_fas_uprobe.o
+encore_fas-y := encore_fas_main.o encore_fas_device.o encore_fas_session.o encore_fas_uprobe.o \
+                encore_fas_kallsyms.o
 
 ifeq ($(KERNELRELEASE),)
 
@@ -38,5 +39,13 @@ ccflags-y += -DFAS_BRANCH=\"$(fas_git_branch)\"
 endif
 
 ccflags-y += -I$(fas_srcdir)/internal -I$(fas_srcdir)/../uapi
+
+# KallRecon: resolves uprobe_register()/uprobe_unregister() (not exported to
+# modules) via a reconstructed kallsyms table. See encore_fas_kallsyms.c.
+include $(fas_srcdir)/kallrecon/deps.mk
+encore_fas-y += $(addprefix kallrecon/,$(DEPS_LIB_OBJS))
+ccflags-y += -I$(fas_srcdir)/kallrecon/$(DEPS_LIB_INCS)
+ccflags-y += -std=gnu11 -Wno-declaration-after-statement -Wno-unused-variable \
+             -Wno-unused-function -Wno-strict-prototypes
 
 endif

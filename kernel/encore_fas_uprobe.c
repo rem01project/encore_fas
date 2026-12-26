@@ -82,29 +82,29 @@ int fas_uprobe_register(struct inode *inode, struct fas_probe *probe, u32 kind) 
     probe->uc.filter = fas_filter;
 
 #ifdef FAS_UPROBE_OBJ
-    up = uprobe_register(inode, probe->offset, 0, &probe->uc);
+    up = fas_call_uprobe_register(inode, probe->offset, 0, &probe->uc);
 
     if (IS_ERR(up))
         return PTR_ERR(up);
     probe->up = up;
     return 0;
 #else
-    return uprobe_register(inode, probe->offset, &probe->uc);
+    return fas_call_uprobe_register(inode, probe->offset, &probe->uc);
 #endif
 }
 
 /* Handlers may still be running on other CPUs until fas_uprobe_sync() returns. */
 void fas_uprobe_unregister(struct inode *inode, struct fas_probe *probe) {
 #ifdef FAS_UPROBE_OBJ
-    uprobe_unregister_nosync(probe->up, &probe->uc);
+    fas_call_uprobe_unregister_nosync(probe->up, &probe->uc);
     probe->up = NULL;
 #else
-    uprobe_unregister(inode, probe->offset, &probe->uc);
+    fas_call_uprobe_unregister(inode, probe->offset, &probe->uc);
 #endif
 }
 
 void fas_uprobe_sync(void) {
 #ifdef FAS_UPROBE_OBJ
-    uprobe_unregister_sync();
+    fas_call_uprobe_unregister_sync();
 #endif
 }

@@ -209,4 +209,17 @@ int fas_uprobe_register(struct inode *inode, struct fas_probe *probe, u32 kind);
 void fas_uprobe_unregister(struct inode *inode, struct fas_probe *probe);
 void fas_uprobe_sync(void);
 
+int fas_kallsyms_init(void);
+
+#ifdef FAS_UPROBE_OBJ
+struct uprobe *fas_call_uprobe_register(struct inode *inode, loff_t offset,
+                                         loff_t ref_ctr_offset,
+                                         struct uprobe_consumer *uc);
+void fas_call_uprobe_unregister_nosync(struct uprobe *up, struct uprobe_consumer *uc);
+void fas_call_uprobe_unregister_sync(void);
+#else
+int fas_call_uprobe_register(struct inode *inode, loff_t offset, struct uprobe_consumer *uc);
+void fas_call_uprobe_unregister(struct inode *inode, loff_t offset, struct uprobe_consumer *uc);
+#endif
+
 #endif

@@ -109,9 +109,9 @@ static __always_inline s32 fas_be_tid(void) {
     return current->pid;
 }
 
-static __always_inline void fas_be_ctx_switches(u16 *voluntary, u16 *involuntary) {
-    *voluntary = (u16)READ_ONCE(current->nvcsw);
-    *involuntary = (u16)READ_ONCE(current->nivcsw);
+static __always_inline void fas_be_ctx_switches(u32 *voluntary, u32 *involuntary) {
+    *voluntary = (u32)READ_ONCE(current->nvcsw);
+    *involuntary = (u32)READ_ONCE(current->nivcsw);
 }
 
 static __always_inline bool fas_be_sched(struct fas_ctx *ctx, u64 *exec_ns, u64 *delay_ns) {

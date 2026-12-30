@@ -64,6 +64,8 @@
 
 struct fas_ctx;
 
+bool fas_call_task_sched_runtime(struct task_struct *p, u64 *ns);
+
 struct fas_probe {
     struct uprobe_consumer uc;
     struct fas_ctx *ctx;
@@ -114,12 +116,8 @@ static __always_inline void fas_be_ctx_switches(u16 *voluntary, u16 *involuntary
 
 static __always_inline bool fas_be_sched(struct fas_ctx *ctx, u64 *exec_ns, u64 *delay_ns) {
 #ifdef CONFIG_SCHED_INFO
-    u64 exec_start = READ_ONCE(current->se.exec_start);
-    u64 now = sched_clock();
-
-    *exec_ns = READ_ONCE(current->se.sum_exec_runtime);
-    if (now > exec_start)
-        *exec_ns += now - exec_start;
+    if (!fas_call_task_sched_runtime(current, exec_ns))
+        *exec_ns = READ_ONCE(current->se.sum_exec_runtime);
     *delay_ns = READ_ONCE(current->sched_info.run_delay);
     return true;
 #else

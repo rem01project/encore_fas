@@ -51,6 +51,16 @@ void fas_call_uprobe_unregister(struct inode *inode, loff_t offset, struct uprob
 }
 #endif
 
+static u64 (*fas_task_sched_runtime_fn)(struct task_struct *);
+
+__nocfi
+bool fas_call_task_sched_runtime(struct task_struct *p, u64 *ns) {
+    if (!fas_task_sched_runtime_fn)
+        return false;
+    *ns = fas_task_sched_runtime_fn(p);
+    return true;
+}
+
 static int fas_resolve(const char *name, unsigned long *out) {
     unsigned long addr = kallsyms_name_to_addr(name);
 
@@ -96,6 +106,14 @@ int fas_kallsyms_init(void) {
         return ret;
     fas_uprobe_unregister_fn = (typeof(fas_uprobe_unregister_fn))addr;
 #endif
+
+    addr = kallsyms_name_to_addr("task_sched_runtime");
+    if (!addr && kallrecon_klp)
+        addr = kallrecon_klp("task_sched_runtime");
+    if (addr)
+        fas_task_sched_runtime_fn = (typeof(fas_task_sched_runtime_fn))addr;
+    else
+        pr_warn("encore_fas: task_sched_runtime not found, exec_ns will lag by up to one tick\n");
 
     pr_info("encore_fas: resolved uprobe_register/unregister via kallrecon (%u symbols indexed)\n",
             klnum_val);

@@ -1,11 +1,18 @@
 // SPDX-License-Identifier: GPL-2.0-only
 
+#include <linux/dcache.h>
+#include <linux/fs.h>
 #include <linux/jiffies.h>
 #include <linux/namei.h>
+#include <linux/pid.h>
 #include <linux/sched/signal.h>
 #include <linux/sched/task.h>
 
 #include "fas_lkm_backend.h"
+
+#if LINUX_VERSION_CODE < KERNEL_VERSION(4, 16, 0)
+    #define PIDTYPE_TGID __PIDTYPE_TGID
+#endif
 
 static int fas_register_check(const struct fas_register_args *args) {
     u32 i;

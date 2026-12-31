@@ -3,8 +3,11 @@
 #include <linux/kernel.h>
 #include <linux/module.h>
 #include <linux/printk.h>
+#include <linux/sched/cputime.h>
 
 #include "fas_lkm_backend.h"
+
+#ifdef FAS_KALLRECON
 
 #include "kallrecon/lib/core.h"
 #include "kallrecon/lib/hint.h"
@@ -119,3 +122,43 @@ int fas_kallsyms_init(void) {
             klnum_val);
     return 0;
 }
+
+#else
+
+bool fas_call_task_sched_runtime(struct task_struct *p, u64 *ns) {
+    *ns = task_sched_runtime(p);
+    return true;
+}
+
+#ifdef FAS_UPROBE_OBJ
+struct uprobe *fas_call_uprobe_register(struct inode *inode, loff_t offset,
+                                         loff_t ref_ctr_offset,
+                                         struct uprobe_consumer *uc) {
+    return uprobe_register(inode, offset, ref_ctr_offset, uc);
+}
+
+void fas_call_uprobe_unregister_nosync(struct uprobe *up, struct uprobe_consumer *uc) {
+    uprobe_unregister_nosync(up, uc);
+}
+
+void fas_call_uprobe_unregister_sync(void) {
+    uprobe_unregister_sync();
+}
+#else
+int fas_call_uprobe_register(struct inode *inode, loff_t offset,
+                             struct uprobe_consumer *uc) {
+    return uprobe_register(inode, offset, uc);
+}
+
+void fas_call_uprobe_unregister(struct inode *inode, loff_t offset,
+                                struct uprobe_consumer *uc) {
+    uprobe_unregister(inode, offset, uc);
+}
+#endif
+
+int fas_kallsyms_init(void) {
+    pr_info("encore_fas: built-in, using direct uprobe API\n");
+    return 0;
+}
+
+#endif /* FAS_KALLRECON */

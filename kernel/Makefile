@@ -40,12 +40,13 @@ endif
 
 ccflags-y += -I$(fas_srcdir)/internal -I$(fas_srcdir)/../uapi
 
-# KallRecon: resolves uprobe_register()/uprobe_unregister() (not exported to
-# modules) via a reconstructed kallsyms table. See encore_fas_kallsyms.c.
+ifeq ($(CONFIG_ENCORE_FAS),m)
 include $(fas_srcdir)/kallrecon/deps.mk
 encore_fas-y += $(addprefix kallrecon/,$(DEPS_LIB_OBJS))
 ccflags-y += -I$(fas_srcdir)/kallrecon/$(DEPS_LIB_INCS)
 ccflags-y += -std=gnu11 -Wno-declaration-after-statement -Wno-unused-variable \
              -Wno-unused-function -Wno-strict-prototypes
+ccflags-y += -DFAS_KALLRECON=1
+endif
 
 endif

@@ -16,7 +16,7 @@
 #if LINUX_VERSION_CODE < KERNEL_VERSION(4, 16, 0)
 typedef unsigned int fas_poll_t;
     #define FAS_POLLIN (POLLIN | POLLRDNORM)
-    #define FAS_POLLHUP EPOLLHUP
+    #define FAS_POLLHUP POLLHUP
 #else
 typedef __poll_t fas_poll_t;
     #define FAS_POLLIN ((__force __poll_t)(EPOLLIN | EPOLLRDNORM))

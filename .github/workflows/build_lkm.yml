@@ -10,10 +10,7 @@ on:
       ddk_release:
         description: "DDK image release"
         required: false
-        default: "20260828"
-
-env:
-  DDK_RELEASE: ${{ inputs.ddk_release || '20260828' }}
+        default: "20261202"
 
 jobs:
   build:
@@ -30,9 +27,10 @@ jobs:
           - android14-6.1
           - android15-6.6
           - android16-6.12
-          - android17-6.18
+          - android17-6.18-kg5
+          - android17-6.18-kg6
     container:
-      image: ghcr.io/ylarod/ddk-min:${{ matrix.kmi }}-${{ inputs.ddk_release || '20260828' }}
+      image: ghcr.io/ylarod/ddk-min:${{ matrix.kmi }}-${{ inputs.ddk_release || '20261202' }}
       options: --privileged
 
     steps:

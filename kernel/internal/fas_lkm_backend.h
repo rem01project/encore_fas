@@ -10,6 +10,7 @@
 #include <linux/mutex.h>
 #include <linux/path.h>
 #include <linux/pid.h>
+#include <linux/preempt.h>
 #include <linux/sched.h>
 #include <linux/sched/clock.h>
 #include <linux/sched/mm.h>
@@ -100,6 +101,14 @@ typedef struct {
 } fas_guard_t;
 
 #define FAS_GUARD fas_guard_t
+
+static __always_inline void fas_be_preempt_disable(void) {
+    preempt_disable();
+}
+
+static __always_inline void fas_be_preempt_enable(void) {
+    preempt_enable();
+}
 
 static __always_inline u64 fas_be_now(void) {
     return ktime_get_mono_fast_ns();

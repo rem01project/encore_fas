@@ -27,6 +27,7 @@ struct fas_stamp {
 };
 
 FAS_INLINE void fas_stamp_get(FAS_CTX *ctx, struct fas_stamp *stamp) {
+    fas_be_preempt_disable();
     stamp->ts_ns = fas_be_now();
     if (fas_be_sched(ctx, &stamp->exec_ns, &stamp->delay_ns)) {
         stamp->flags = 0;
@@ -37,6 +38,7 @@ FAS_INLINE void fas_stamp_get(FAS_CTX *ctx, struct fas_stamp *stamp) {
     }
     stamp->tid = fas_be_tid();
     fas_be_ctx_switches(&stamp->ctx_vol, &stamp->ctx_invol);
+    fas_be_preempt_enable();
 }
 
 FAS_INLINE void fas_put(FAS_CTX *ctx, const struct fas_stamp *stamp, __u16 type,

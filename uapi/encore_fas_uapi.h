@@ -10,7 +10,7 @@
 extern "C" {
 #endif
 
-#define FAS_ABI_VERSION 7
+#define FAS_ABI_VERSION 8
 
 #define FAS_MAX_PATH_LEN 256
 #define FAS_MAX_PROBES 4
@@ -30,12 +30,14 @@ enum fas_event_type {
     FAS_EVENT_DEQUEUE_RET = 2,
     FAS_EVENT_QUEUE_ENTER = 3,
     FAS_EVENT_LOST = 4,
+    FAS_EVENT_CANCEL_ENTER = 5,
 };
 
 enum fas_probe_kind {
     FAS_PROBE_NONE = 0,
     FAS_PROBE_DEQUEUE = 1,
     FAS_PROBE_QUEUE = 2,
+    FAS_PROBE_CANCEL = 3,
 };
 
 enum fas_state {

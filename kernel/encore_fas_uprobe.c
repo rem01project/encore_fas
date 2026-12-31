@@ -68,6 +68,15 @@ static int fas_h_q_enter(FAS_UPROBE_HANDLER_ARGS) {
     return 0;
 }
 
+static int fas_h_cancel_enter(FAS_UPROBE_HANDLER_ARGS) {
+    struct fas_ctx *ctx = container_of(uc, struct fas_probe, uc)->ctx;
+    u64 t0 = fas_t0();
+
+    fas_on_cancel_enter(ctx, regs->regs[0], regs->regs[1]);
+    fas_t1(t0);
+    return 0;
+}
+
 int fas_uprobe_register(struct inode *inode, struct fas_probe *probe, u32 kind) {
 #ifdef FAS_UPROBE_OBJ
     struct uprobe *up;
@@ -76,6 +85,8 @@ int fas_uprobe_register(struct inode *inode, struct fas_probe *probe, u32 kind) 
     if (kind == FAS_PROBE_DEQUEUE) {
         probe->uc.handler = fas_h_dq_enter;
         probe->uc.ret_handler = fas_h_dq_ret;
+    } else if (kind == FAS_PROBE_CANCEL) {
+        probe->uc.handler = fas_h_cancel_enter;
     } else {
         probe->uc.handler = fas_h_q_enter;
     }

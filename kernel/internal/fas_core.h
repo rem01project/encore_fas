@@ -119,4 +119,11 @@ FAS_INLINE void fas_on_queue_enter(FAS_CTX *ctx, __u64 surface, __u64 buffer) {
     fas_put(ctx, &stamp, FAS_EVENT_QUEUE_ENTER, surface, buffer, 0);
 }
 
+FAS_INLINE void fas_on_cancel_enter(FAS_CTX *ctx, __u64 surface, __u64 buffer) {
+    struct fas_stamp stamp;
+
+    fas_stamp_get(ctx, &stamp);
+    fas_put(ctx, &stamp, FAS_EVENT_CANCEL_ENTER, surface, buffer, 0);
+}
+
 #endif

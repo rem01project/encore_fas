@@ -26,7 +26,8 @@ static int fas_register_check(const struct fas_register_args *args) {
 
         if (probe->reserved || (probe->offset & 3) ||
             (probe->kind != FAS_PROBE_DEQUEUE &&
-             probe->kind != FAS_PROBE_QUEUE))
+             probe->kind != FAS_PROBE_QUEUE &&
+             probe->kind != FAS_PROBE_CANCEL))
             return -EINVAL;
     }
     return 0;

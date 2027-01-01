@@ -64,6 +64,9 @@ bool fas_call_task_sched_runtime(struct task_struct *p, u64 *ns) {
     return true;
 }
 
+#define FAS_KALLSYMS_SCAN_BACK (16UL << 20)
+
+__nocfi
 static int fas_resolve(const char *name, unsigned long *out) {
     unsigned long addr = kallsyms_name_to_addr(name);
 
@@ -77,9 +80,15 @@ static int fas_resolve(const char *name, unsigned long *out) {
     return 0;
 }
 
+__nocfi
 int fas_kallsyms_init(void) {
+    const struct kallrecon_hint hint = {.scan_back = FAS_KALLSYMS_SCAN_BACK};
     unsigned long addr;
     int ret;
+
+    ret = kallrecon_supply(&hint);
+    if (ret)
+        return ret;
 
     find_kallsyms_base();
     if (!klnum_val) {
